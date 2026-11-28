@@ -1,303 +1,118 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video Creator Cloud</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:#f4f6fb;font-family:Arial,sans-serif}
-header{padding:24px 6%;background:#171f30;border-bottom:1px solid #303b50}
-header h1{margin:0;font-size:25px}
-header p{color:#aebbd0;margin:8px 0 0}
-main{max-width:1100px;margin:28px auto;padding:0 18px}
-.panel{background:#192235;border:1px solid #303d55;border-radius:14px;padding:20px;margin-bottom:20px}
-h2{font-size:18px;margin:0 0 15px}
-label{display:block;margin:12px 0 7px;color:#c8d2e3;font-size:14px}
-textarea,input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #43516b;background:#101827;color:white;font:inherit}
-textarea{min-height:150px;resize:vertical}
-button{border:0;border-radius:8px;padding:12px 17px;background:#6d7cff;color:white;font-weight:bold;cursor:pointer;margin:8px 7px 0 0}
-button.secondary{background:#35445e}
-button:disabled{opacity:.5;cursor:not-allowed}
-.scene{background:#111a2a;border:1px solid #35445e;border-radius:10px;padding:14px;margin:12px 0}
-.scene h3{margin:0 0 10px;font-size:15px}
-.scene textarea{min-height:75px}
-.actions{display:flex;flex-wrap:wrap;gap:5px}
-#status{color:#aebbd0;font-size:14px;margin-top:12px}
-canvas{display:block;width:100%;max-width:720px;background:#080d16;border-radius:10px;margin:12px auto}
-video{width:100%;max-width:720px;display:block;margin:14px auto;border-radius:10px;background:#000}
-.small{color:#aebbd0;font-size:13px;line-height:1.5}
-hr{border:0;border-top:1px solid #303d55;margin:18px 0}
-</style>
-</head>
+:root{--bg:#0b1020;--panel:#141d31;--panel2:#1b2942;--line:#30415f;--text:#f4f7ff;--muted:#a8b6ce;--accent:#7c8cff;--green:#39c99a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#1c2c4b 0,#0b1020 55%);color:var(--text);font:15px Inter,Arial,sans-serif}
+header{padding:22px max(22px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1526dd;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.brand span{color:#91a0ff}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+main{max-width:1180px;margin:25px auto;padding:0 18px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:18px}
+.panel{background:linear-gradient(145deg,#18243a,#111a2c);border:1px solid var(--line);border-radius:16px;padding:19px;margin-bottom:17px;box-shadow:0 12px 35px #0002}
+h2{font-size:16px;margin:0 0 14px}.step{color:#94a4ff;font-size:11px;font-weight:800;letter-spacing:1.3px;margin-bottom:7px}
+label{display:block;color:#c4cee0;font-size:13px;margin:12px 0 6px}
+textarea,input,select{width:100%;background:#0d1627;color:var(--text);border:1px solid #3a4c6b;border-radius:9px;padding:11px 12px;font:inherit;outline:none}
+textarea{min-height:125px;resize:vertical}input[type=file]{font-size:12px;padding:9px}select:focus,textarea:focus,input:focus{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:white;font-weight:750;cursor:pointer;margin:8px 6px 0 0}
+button.secondary{background:#30415e}button.ghost{background:#202e47;border:1px solid #425575}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:5px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-block;border:1px solid #425575;color:#cbd5ff;border-radius:30px;padding:5px 9px;font-size:11px;margin:3px}
+.scene{border:1px solid #354765;background:#101a2c;border-radius:12px;padding:13px;margin:10px 0}.scenehead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px}
+.scene textarea{min-height:68px}.scene img{width:100%;height:110px;object-fit:cover;border-radius:8px;margin-top:8px}
+.previewbox{position:sticky;top:12px}.screen{background:#05080e;border-radius:12px;overflow:hidden;border:1px solid #3a4b67}
+canvas{width:100%;display:block;aspect-ratio:16/9}video{width:100%;display:block;background:#000;border-radius:10px;margin-top:12px}
+#status{color:#c4d0e4;font-size:12px;line-height:1.5;margin-top:12px;min-height:18px}.progress{height:6px;background:#263650;border-radius:9px;overflow:hidden;margin-top:9px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#7888ff,#44d5b0);transition:width .2s}
+a{color:#b5c0ff}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 17px}.tab{padding:9px 12px;background:#18243a;border:1px solid #354765;border-radius:9px;color:#dce5ff;font-size:12px}
+footer{color:#7f91ad;text-align:center;font-size:11px;padding:18px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.previewbox{position:static}.grid3{grid-template-columns:1fr 1fr}}
+</style></head>
 <body>
-<header>
-  <h1>🎬 Video Creator Cloud</h1>
-  <p>Transforme seu roteiro em uma prévia de vídeo diretamente no navegador.</p>
-</header>
-
+<header><div><div class="brand">🎬 VIDEO <span>CREATOR</span> CLOUD</div><div class="sub">Estúdio de montagem de vídeos no navegador</div></div><div><span class="pill">MVP funcional</span><span class="pill">Processamento local</span></div></header>
 <main>
-  <section class="panel">
-    <h2>1. Seu roteiro</h2>
-    <label for="script">Cole ou escreva o texto do vídeo:</label>
-    <textarea id="script" placeholder="Cole aqui o roteiro do seu vídeo..."></textarea>
-    <div class="actions">
-      <button id="createBtn">Criar cenas automaticamente</button>
-      <button class="secondary" id="clearBtn">Limpar roteiro</button>
-    </div>
-    <p class="small">O sistema separa o roteiro em cenas para facilitar a edição.</p>
-  </section>
-
-  <section class="panel">
-    <h2>2. Cenas do vídeo</h2>
-    <div id="scenes"><p class="small">Suas cenas aparecerão aqui após inserir o roteiro.</p></div>
-  </section>
-
-  <section class="panel">
-    <h2>3. Voz e prévia</h2>
-    <label for="voice">Idioma da voz:</label>
-    <select id="voice">
-      <option value="pt-BR">Português (Brasil)</option>
-      <option value="en-US">Inglês (Estados Unidos)</option>
-      <option value="en-GB">Inglês (Reino Unido)</option>
-      <option value="es-ES">Espanhol</option>
-      <option value="fr-FR">Francês</option>
-    </select>
-    <div class="actions">
-      <button class="secondary" id="speakBtn">▶ Ouvir narração</button>
-      <button class="secondary" id="stopSpeakBtn">Parar voz</button>
-    </div>
-    <p class="small">A voz utiliza o recurso de síntese de fala instalado no navegador. As vozes disponíveis dependem do seu computador.</p>
-    <hr>
-    <h2>4. Gerar vídeo</h2>
-    <label for="seconds">Duração de cada cena:</label>
-    <select id="seconds">
-      <option value="4">4 segundos</option>
-      <option value="5" selected>5 segundos</option>
-      <option value="6">6 segundos</option>
-      <option value="8">8 segundos</option>
-    </select>
-    <div class="actions">
-      <button id="renderBtn">Gerar prévia do vídeo</button>
-    </div>
-    <p id="status">Aguardando seu roteiro.</p>
-    <canvas id="canvas" width="1280" height="720"></canvas>
-    <video id="result" controls playsinline></video>
-    <a id="download" style="display:none;color:#aebaff" download="video-creator-cloud.webm">Baixar vídeo gerado</a>
-    <p class="small">A exportação inicial utiliza WebM. A gravação é feita no navegador e não envia o roteiro para um servidor.</p>
-  </section>
-</main>
-
+<div class="tabs"><span class="tab">01 · Roteiro</span><span class="tab">02 · Cenas e imagens</span><span class="tab">03 · Voz e idioma</span><span class="tab">04 · Estilo e edição</span><span class="tab">05 · Exportação</span></div>
+<div class="layout"><div>
+<section class="panel"><div class="step">ETAPA 01</div><h2>Roteiro e duração</h2>
+<label for="script">Cole seu roteiro completo</label><textarea id="script" placeholder="Cole aqui o roteiro. O sistema vai separar o texto em cenas..."></textarea>
+<div class="grid2"><div><label for="duration">Duração final desejada</label><select id="duration"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="8">8 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option></select></div><div><label for="language">Idioma do vídeo</label><select id="language"><option value="pt-BR">Português (Brasil)</option><option value="en-US">Inglês (EUA)</option><option value="en-GB">Inglês (Reino Unido)</option><option value="es-ES">Espanhol</option><option value="fr-FR">Francês</option><option value="de-DE">Alemão</option><option value="it-IT">Italiano</option></select></div></div>
+<div class="actions"><button id="makeScenes">✦ Criar storyboard</button><button class="secondary" id="clear">Limpar</button></div>
+<p class="hint">A duração define o tempo total da montagem. Para preencher o vídeo com conteúdo narrado, use um roteiro compatível com o tempo escolhido.</p></section>
+<section class="panel"><div class="step">ETAPA 02</div><h2>Storyboard: cenas e imagens</h2><div class="actions"><button class="ghost" id="addScene">+ Adicionar cena</button><button class="ghost" id="stockImages">Aplicar imagens de demonstração</button></div><div id="scenes"><p class="hint">Crie o storyboard para editar as cenas aqui.</p></div></section>
+<section class="panel"><div class="step">ETAPA 03</div><h2>Voz, narração e áudio</h2>
+<div class="grid2"><div><label for="voice">Voz disponível no navegador</label><select id="voice"><option value="">Voz padrão do idioma</option></select></div><div><label for="rate">Velocidade da fala</label><select id="rate"><option value=".85">Lenta</option><option value="1" selected>Normal</option><option value="1.12">Dinâmica</option></select></div></div>
+<div class="actions"><button class="secondary" id="previewVoice">▶ Ouvir teste de voz</button><button class="secondary" id="stopVoice">Parar</button></div>
+<label for="narration">Adicionar narração gravada (MP3/WAV)</label><input type="file" id="narration" accept="audio/*">
+<label for="music">Adicionar música de fundo (MP3/WAV)</label><input type="file" id="music" accept="audio/*">
+<p class="hint">A fala do navegador serve para prévia. Para sair dentro do vídeo exportado, adicione um arquivo de narração. Clonagem de voz real exige integração com um serviço externo e não está ativada nesta versão.</p></section>
+<section class="panel"><div class="step">ETAPA 04</div><h2>Identidade visual e edição</h2>
+<div class="grid2"><div><label for="style">Estilo visual</label><select id="style"><option value="cinema">Cinematográfico</option><option value="documentary">Documentário</option><option value="story">História emocional</option><option value="motivation">Motivacional</option><option value="news">Notícias</option><option value="education">Educativo</option></select></div><div><label for="transition">Transição entre cenas</label><select id="transition"><option value="fade">Fade / dissolver</option><option value="cut">Corte direto</option><option value="zoom">Zoom dinâmico</option><option value="slide">Deslizar</option></select></div></div>
+<div class="grid2"><div><label for="captions">Legendas no vídeo</label><select id="captions"><option value="yes">Ativadas</option><option value="no">Desativadas</option></select></div><div><label for="musicVolume">Volume da música</label><select id="musicVolume"><option value=".08">Baixo</option><option value=".15" selected>Médio</option><option value=".25">Alto</option></select></div></div>
+<p class="hint">O estilo altera tipografia, cores, enquadramento e apresentação das cenas. As transições são aplicadas durante a montagem.</p></section>
+</div>
+<div class="previewbox"><section class="panel"><div class="step">PRÉVIA DO PROJETO</div><h2>Monitor de vídeo · 16:9</h2><div class="screen"><canvas id="canvas" width="1280" height="720"></canvas></div>
+<div class="actions"><button id="render">▶ Renderizar vídeo completo</button><button class="secondary" id="stopRender" disabled>Parar</button></div><div class="progress"><div id="bar"></div></div><div id="status">Insira um roteiro e crie o storyboard.</div>
+<video id="output" controls playsinline></video><a id="download" style="display:none" download="video-creator-cloud.webm">Baixar vídeo WebM</a>
+</section><section class="panel"><h2>O que esta versão já faz</h2><span class="pill">Storyboard editável</span><span class="pill">Imagens por cena</span><span class="pill">Movimento e transições</span><span class="pill">Legendas gravadas</span><span class="pill">Áudio enviado pelo usuário</span><span class="pill">Vídeo WebM</span><p class="hint">Tudo é processado temporariamente nesta aba do navegador. Não há envio automático do roteiro para servidor.</p></section></div></div>
+</main><footer>Video Creator Cloud · Projeto independente · Arquivos temporários no navegador</footer>
 <script>
-const $ = id => document.getElementById(id);
-let scenes = [];
-let currentUrl = null;
-let rendering = false;
-
-function splitText(text) {
-  return text.replace(/\s+/g, " ").trim()
-    .split(/(?<=[.!?])\s+/)
-    .filter(Boolean)
-    .reduce((groups, sentence) => {
-      let last = groups[groups.length - 1];
-      if (!last || (last + " " + sentence).length > 260) groups.push(sentence);
-      else groups[groups.length - 1] += " " + sentence;
-      return groups;
-    }, []);
-}
-
-function renderScenes() {
-  const container = $("scenes");
-  if (!scenes.length) {
-    container.innerHTML = '<p class="small">Nenhuma cena criada.</p>';
-    return;
-  }
-  container.innerHTML = "";
-  scenes.forEach((scene, index) => {
-    const card = document.createElement("div");
-    card.className = "scene";
-    const heading = document.createElement("h3");
-    heading.textContent = "Cena " + (index + 1);
-    const textLabel = document.createElement("label");
-    textLabel.textContent = "Texto da cena";
-    const text = document.createElement("textarea");
-    text.value = scene.text;
-    text.addEventListener("input", () => scenes[index].text = text.value);
-    const imageLabel = document.createElement("label");
-    imageLabel.textContent = "Link da imagem (opcional)";
-    const image = document.createElement("input");
-    image.type = "url";
-    image.placeholder = "https://exemplo.com/imagem.jpg";
-    image.value = scene.image;
-    image.addEventListener("input", () => scenes[index].image = image.value);
-    card.append(heading, textLabel, text, imageLabel, image);
-    container.appendChild(card);
-  });
-}
-
-$("createBtn").addEventListener("click", () => {
-  const text = $("script").value.trim();
-  if (!text) {
-    $("status").textContent = "Insira um roteiro antes de criar as cenas.";
-    return;
-  }
-  scenes = splitText(text).map(text => ({text, image:""}));
-  renderScenes();
-  $("status").textContent = scenes.length + " cena(s) criada(s).";
-});
-
-$("clearBtn").addEventListener("click", () => {
-  $("script").value = "";
-  scenes = [];
-  renderScenes();
-  $("status").textContent = "Roteiro e cenas limpos.";
-});
-
-$("speakBtn").addEventListener("click", () => {
-  if (!scenes.length) {
-    $("status").textContent = "Crie as cenas antes de ouvir a narração.";
-    return;
-  }
-  if (!("speechSynthesis" in window)) {
-    $("status").textContent = "Este navegador não oferece síntese de voz.";
-    return;
-  }
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(scenes.map(s => s.text).join(" "));
-  utterance.lang = $("voice").value;
-  utterance.rate = 0.9;
-  speechSynthesis.speak(utterance);
-});
-
-$("stopSpeakBtn").addEventListener("click", () => speechSynthesis.cancel());
-
-function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = text.split(/\s+/);
-  let line = "";
-  for (const word of words) {
-    const test = line ? line + " " + word : word;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y);
-      line = word;
-      y += lineHeight;
-    } else line = test;
-  }
-  if (line) ctx.fillText(line, x, y);
-}
-
-function drawScene(scene, number) {
-  const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  const gradient = ctx.createLinearGradient(0, 0, w, h);
-  gradient.addColorStop(0, "#172b49");
-  gradient.addColorStop(1, "#10121e");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = "rgba(0,0,0,.30)";
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 27px Arial";
-  ctx.fillText("VIDEO CREATOR CLOUD", 65, 75);
-
-  ctx.fillStyle = "#dce6ff";
-  ctx.font = "bold 43px Arial";
-  drawWrappedText(ctx, scene.text, 75, 290, w - 150, 58);
-
-  ctx.fillStyle = "#aebbd0";
-  ctx.font = "22px Arial";
-  ctx.fillText("CENA " + number, 75, h - 55);
-}
-
-async function loadSceneImage(scene) {
-  if (!scene.image) return null;
-  return new Promise(resolve => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = scene.image;
-  });
-}
-
-async function drawSceneWithImage(scene, number) {
-  drawScene(scene, number);
-  const img = await loadSceneImage(scene);
-  if (!img) return;
-  const canvas = $("canvas");
-  const ctx = canvas.getContext("2d");
-  const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-  const sw = img.width * scale, sh = img.height * scale;
-  ctx.globalAlpha = 0.48;
-  ctx.drawImage(img, (canvas.width - sw)/2, (canvas.height - sh)/2, sw, sh);
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = "rgba(0,0,0,.48)";
-  ctx.fillRect(35, 180, canvas.width - 70, 390);
-  ctx.fillStyle = "#fff";
-  ctx.font = "bold 43px Arial";
-  drawWrappedText(ctx, scene.text, 75, 290, canvas.width - 150, 58);
-}
-
-$("renderBtn").addEventListener("click", async () => {
-  if (rendering) return;
-  if (!scenes.length) {
-    $("status").textContent = "Primeiro, crie as cenas do roteiro.";
-    return;
-  }
-  const canvas = $("canvas");
-  if (!canvas.captureStream || !window.MediaRecorder) {
-    $("status").textContent = "Seu navegador não oferece suporte à gravação de vídeo.";
-    return;
-  }
-  const mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
-    .find(type => MediaRecorder.isTypeSupported(type));
-  if (!mime) {
-    $("status").textContent = "Formato de gravação não compatível neste navegador.";
-    return;
-  }
-
-  rendering = true;
-  $("renderBtn").disabled = true;
-  $("download").style.display = "none";
-  $("status").textContent = "Preparando vídeo...";
-  try {
-    const stream = canvas.captureStream(30);
-    const chunks = [];
-    const recorder = new MediaRecorder(stream, {mimeType:mime});
-    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-    const stopped = new Promise(resolve => recorder.onstop = resolve);
-    recorder.start();
-
-    const seconds = Number($("seconds").value);
-    for (let i = 0; i < scenes.length; i++) {
-      await drawSceneWithImage(scenes[i], i + 1);
-      $("status").textContent = "Renderizando cena " + (i + 1) + " de " + scenes.length + "...";
-      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
-    }
-
-    recorder.stop();
-    await stopped;
-    stream.getTracks().forEach(track => track.stop());
-
-    const blob = new Blob(chunks, {type:mime});
-    if (currentUrl) URL.revokeObjectURL(currentUrl);
-    currentUrl = URL.createObjectURL(blob);
-    $("result").src = currentUrl;
-    $("download").href = currentUrl;
-    $("download").style.display = "inline-block";
-    $("status").textContent = "Vídeo gerado! Você pode assistir ou baixar abaixo.";
-  } catch (error) {
-    $("status").textContent = "Não foi possível gerar o vídeo. Tente novamente ou confira os links das imagens.";
-    console.error(error);
-  } finally {
-    rendering = false;
-    $("renderBtn").disabled = false;
-  }
-});
-
-drawScene({text:"Sua prévia de vídeo aparecerá aqui.", image:""}, 1);
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let scenes=[],rendering=false,stopFlag=false,videoUrl=null,voiceList=[];
+const stock=[
+"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1280&q=85",
+"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1280&q=85",
+"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1280&q=85",
+"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1280&q=85",
+"https://images.unsplash.com/photo-1500534623283-312aade485b7?w=1280&q=85",
+"https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1280&q=85",
+"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1280&q=85",
+"https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1280&q=85"
+];
+function splitScript(t){let sentences=t.replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/).filter(Boolean),out=[],buf="";sentences.forEach(s=>{if(buf&&(buf+" "+s).length>260){out.push(buf);buf=s}else buf+=(buf?" ":"")+s});if(buf)out.push(buf);return out}
+function refreshScenes(){let root=$("scenes");root.innerHTML="";if(!scenes.length){root.innerHTML='<p class="hint">Nenhuma cena criada.</p>';return}
+scenes.forEach((s,i)=>{let d=document.createElement("div");d.className="scene";let h=document.createElement("div");h.className="scenehead";h.textContent="CENA "+(i+1);let del=document.createElement("button");del.className="ghost";del.textContent="Remover";del.onclick=()=>{scenes.splice(i,1);refreshScenes()};h.appendChild(del);
+let ta=document.createElement("textarea");ta.value=s.text;ta.setAttribute("aria-label","Texto da cena");ta.oninput=()=>s.text=ta.value;
+let file=document.createElement("input");file.type="file";file.accept="image/*";file.onchange=()=>{if(file.files[0]){s.image=URL.createObjectURL(file.files[0]);s.localImage=true;refreshScenes()}};
+let url=document.createElement("input");url.placeholder="Ou cole o link direto de uma imagem";url.value=s.url||"";url.onchange=()=>{s.url=url.value;s.localImage=false;s.image=url.value};
+let info=document.createElement("div");info.className="hint";info.textContent="Imagem da cena: envie uma foto ou use um link direto.";
+d.append(h,ta,info,file,url);if(s.image){let im=document.createElement("img");im.src=s.image;im.onerror=()=>im.style.display="none";d.appendChild(im)}root.appendChild(d)})}
+$("makeScenes").onclick=()=>{let t=$("script").value.trim();if(!t){$("status").textContent="Cole o roteiro primeiro.";return}scenes=splitScript(t).map(x=>({text:x,image:"",url:""}));refreshScenes();$("status").textContent=scenes.length+" cenas criadas. Adicione imagens ou use as imagens de demonstração."};
+$("addScene").onclick=()=>{scenes.push({text:"Nova cena: edite este texto.",image:"",url:""});refreshScenes()};
+$("stockImages").onclick=()=>{if(!scenes.length){$("status").textContent="Crie as cenas primeiro.";return}scenes.forEach((s,i)=>{s.image=stock[i%stock.length];s.url=s.image;s.localImage=false});refreshScenes();$("status").textContent="Imagens ilustrativas aplicadas. Substitua pelas imagens adequadas ao roteiro."};
+$("clear").onclick=()=>{$("script").value="";scenes=[];refreshScenes();$("status").textContent="Projeto limpo."};
+function loadVoices(){if(!("speechSynthesis"in window))return;voiceList=speechSynthesis.getVoices();let lang=$("language").value;let v=$("voice");v.innerHTML='<option value="">Voz padrão do idioma</option>';voiceList.filter(x=>x.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase())).forEach((x,i)=>{let o=document.createElement("option");o.value=x.name;o.textContent=x.name+" ("+x.lang+")";v.appendChild(o)})}
+if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+$("language").onchange=loadVoices;
+$("previewVoice").onclick=()=>{if(!scenes.length){$("status").textContent="Crie as cenas antes de testar a voz.";return}if(!("speechSynthesis"in window)){ $("status").textContent="Síntese de voz indisponível neste navegador.";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(scenes.slice(0,2).map(s=>s.text).join(" "));u.lang=$("language").value;u.rate=Number($("rate").value);let v=voiceList.find(x=>x.name===$("voice").value);if(v)u.voice=v;speechSynthesis.speak(u)};
+$("stopVoice").onclick=()=>speechSynthesis.cancel();
+function wrap(ctx,text,x,y,max,line){let words=text.split(/\s+/),row="";for(let w of words){let test=row?row+" "+w:w;if(ctx.measureText(test).width>max&&row){ctx.fillText(row,x,y);row=w;y+=line}else row=test}if(row)ctx.fillText(row,x,y)}
+function palette(){let s=$("style").value;return s==="news"?["#8c202d","#fff"]:s==="education"?["#124e68","#fff"]:s==="motivation"?["#9b4d18","#fff"]:s==="story"?["#45244e","#fff"]:s==="documentary"?["#253d36","#fff"]:["#17243d","#fff"]}
+function getImage(scene){return new Promise(resolve=>{if(!scene.image){resolve(null);return}let im=new Image();im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=scene.image})}
+async function paint(scene,index,progress){let c=$("canvas"),ctx=c.getContext("2d"),w=c.width,h=c.height,img=await getImage(scene),p=palette();ctx.fillStyle="#080d17";ctx.fillRect(0,0,w,h);
+if(img){let scale=Math.max(w/img.width,h/img.height)*(1+.10*progress),iw=img.width*scale,ih=img.height*scale;let drift=progress*28;ctx.drawImage(img,(w-iw)/2-drift,(h-ih)/2,iw,ih)}else{let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,p[0]);g.addColorStop(1,"#080d17");ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+let overlay=ctx.createLinearGradient(0,0,0,h);overlay.addColorStop(0,"#0005");overlay.addColorStop(.45,"#0003");overlay.addColorStop(1,"#000d");ctx.fillStyle=overlay;ctx.fillRect(0,0,w,h);
+ctx.fillStyle="#ffffff";ctx.font="bold 25px Arial";ctx.fillText("VIDEO CREATOR CLOUD",58,65);
+if($("style").value==="news"){ctx.fillStyle="#d63b4a";ctx.fillRect(58,105,190,8)}
+ctx.fillStyle="#fff";ctx.font="bold 46px Arial";ctx.shadowColor="#000";ctx.shadowBlur=12;wrap(ctx,scene.text,70,300,w-140,61);ctx.shadowBlur=0;
+if($("captions").value==="yes"){ctx.fillStyle="#ffffff";ctx.font="bold 25px Arial";ctx.textAlign="center";ctx.fillText("CENA "+(index+1),w/2,h-55);ctx.textAlign="left"}
+ctx.fillStyle="#ffffffaa";ctx.fillRect(58,h-30,160,3);ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.fillText(String(index+1).padStart(2,"0")+" / "+scenes.length,58,h-42)}
+async function audioBuffer(file,ctx){if(!file)return null;let data=await file.arrayBuffer();return await ctx.decodeAudioData(data)}
+$("render").onclick=async()=>{if(rendering)return;if(!scenes.length){$("status").textContent="Crie as cenas primeiro.";return}
+let canvas=$("canvas");if(!canvas.captureStream||!window.MediaRecorder){$("status").textContent="Este navegador não suporta a gravação de vídeo.";return}
+let mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){$("status").textContent="Formato WebM não suportado neste navegador.";return}
+rendering=true;stopFlag=false;$("render").disabled=true;$("stopRender").disabled=false;$("download").style.display="none";$("bar").style.width="0%";
+let stream=canvas.captureStream(30),audioCtx=null,recorder,chunks=[];
+try{
+let narrFile=$("narration").files[0],musicFile=$("music").files[0],audioDest=null;
+if(narrFile||musicFile){audioCtx=new(window.AudioContext||window.webkitAudioContext)();audioDest=audioCtx.createMediaStreamDestination();let narr=await audioBuffer(narrFile,audioCtx),music=await audioBuffer(musicFile,audioCtx);
+if(narr){let src=audioCtx.createBufferSource();src.buffer=narr;src.connect(audioDest);src.start()}
+if(music){let src=audioCtx.createBufferSource(),gain=audioCtx.createGain();src.buffer=music;src.loop=true;gain.gain.value=Number($("musicVolume").value);src.connect(gain);gain.connect(audioDest);src.start()}
+audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t))}
+recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};let done=new Promise(resolve=>recorder.onstop=resolve);recorder.start(1000);
+let total=Number($("duration").value)*60,sceneTime=total/scenes.length,trans=$("transition").value;
+for(let i=0;i<scenes.length;i++){if(stopFlag)break;let start=Date.now();while((Date.now()-start)<sceneTime*1000&&!stopFlag){let elapsed=(Date.now()-start)/1000,pr=Math.min(1,elapsed/sceneTime);await paint(scenes[i],i,pr);if(trans==="fade"&&elapsed<.8){let ctx=canvas.getContext("2d");ctx.fillStyle="rgba(0,0,0,"+(1-elapsed/.8)*.65+")";ctx.fillRect(0,0,canvas.width,canvas.height)}if(trans==="slide"&&elapsed<.7){let ctx=canvas.getContext("2d");ctx.fillStyle="rgba(8,13,23,"+(1-elapsed/.7)+")";ctx.fillRect(0,0,canvas.width,canvas.height)}let pct=((i+pr)/scenes.length)*100;$("bar").style.width=pct+"%";$("status").textContent="Renderizando cena "+(i+1)+" de "+scenes.length+" · "+Math.floor(pct)+"%";await new Promise(r=>setTimeout(r,100))}}
+recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close();
+let blob=new Blob(chunks,{type:mime});if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(blob);$("output").src=videoUrl;$("download").href=videoUrl;$("download").style.display="inline-block";$("status").textContent=stopFlag?"Renderização interrompida. O trecho produzido pode ser baixado.":"Vídeo renderizado. Assista à prévia ou baixe o arquivo WebM.";
+}catch(e){console.error(e);$("status").textContent="Falha na renderização: "+e.message;if(recorder&&recorder.state!=="inactive")recorder.stop();stream.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close()}
+finally{rendering=false;$("render").disabled=false;$("stopRender").disabled=true}};
+$("stopRender").onclick=()=>{stopFlag=true;$("status").textContent="Parando renderização...";};
+paint({text:"Sua história começa aqui.",image:""},0,0);
+</script></body></html>
