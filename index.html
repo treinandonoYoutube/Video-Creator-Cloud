@@ -46,7 +46,14 @@ footer{color:#7f91ad;text-align:center;font-size:11px;padding:18px}
 <div class="actions"><button class="secondary" id="previewVoice">▶ Ouvir teste de voz</button><button class="secondary" id="stopVoice">Parar</button></div>
 <label for="narration">Adicionar narração gravada (MP3/WAV)</label><input type="file" id="narration" accept="audio/*">
 <label for="music">Adicionar música de fundo (MP3/WAV)</label><input type="file" id="music" accept="audio/*">
-<p class="hint">A fala do navegador serve para prévia. Para sair dentro do vídeo exportado, adicione um arquivo de narração. Clonagem de voz real exige integração com um serviço externo e não está ativada nesta versão.</p></section>
+<div style="margin-top:14px;padding:14px;background:#0d1729;border:1px solid #465b80;border-radius:11px">
+<strong style="display:block;margin-bottom:7px">🎙️ Clonar sua voz gratuitamente (nuvem)</strong>
+<p class="hint">Use o Speechma no navegador para clonar uma voz com autorização. O serviço aceita amostra de 5 a 30 segundos e permite baixar o áudio gerado. A ferramenta gratuita funciona fora deste editor; depois, importe o MP3 no campo “Adicionar narração gravada”.</p>
+<div class="actions"><button type="button" id="openSpeechma">Abrir clonagem de voz no Speechma ↗</button></div>
+<ol class="hint" style="padding-left:20px;line-height:1.7"><li>Abra o Speechma e escolha Voice Cloning.</li><li>Envie uma gravação limpa da sua voz (5–30 segundos).</li><li>Digite o texto da narração e gere o áudio.</li><li>Baixe o resultado em MP3.</li><li>Volte aqui e carregue o MP3 em “Adicionar narração gravada”.</li></ol>
+<p class="hint">Atenção: o Speechma limita cada geração e pode solicitar um código de segurança. Não clone a voz de outra pessoa sem autorização. A API automática é paga; este fluxo usa a opção gratuita oficial, sem burlar limites.</p>
+</div>
+<p class="hint">A fala do navegador serve apenas para prévia. O áudio importado é incorporado à renderização do vídeo.</p></section>
 <section class="panel"><div class="step">ETAPA 04</div><h2>Identidade visual e edição</h2>
 <div class="grid2"><div><label for="style">Estilo visual</label><select id="style"><option value="cinema">Cinematográfico</option><option value="documentary">Documentário</option><option value="story">História emocional</option><option value="motivation">Motivacional</option><option value="news">Notícias</option><option value="education">Educativo</option></select></div><div><label for="transition">Transição entre cenas</label><select id="transition"><option value="fade">Fade / dissolver</option><option value="cut">Corte direto</option><option value="zoom">Zoom dinâmico</option><option value="slide">Deslizar</option></select></div></div>
 <div class="grid2"><div><label for="captions">Legendas no vídeo</label><select id="captions"><option value="yes">Ativadas</option><option value="no">Desativadas</option></select></div><div><label for="musicVolume">Volume da música</label><select id="musicVolume"><option value=".08">Baixo</option><option value=".15" selected>Médio</option><option value=".25">Alto</option></select></div></div>
@@ -88,6 +95,7 @@ if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=load
 $("language").onchange=loadVoices;
 $("previewVoice").onclick=()=>{if(!scenes.length){$("status").textContent="Crie as cenas antes de testar a voz.";return}if(!("speechSynthesis"in window)){ $("status").textContent="Síntese de voz indisponível neste navegador.";return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(scenes.slice(0,2).map(s=>s.text).join(" "));u.lang=$("language").value;u.rate=Number($("rate").value);let v=voiceList.find(x=>x.name===$("voice").value);if(v)u.voice=v;speechSynthesis.speak(u)};
 $("stopVoice").onclick=()=>speechSynthesis.cancel();
+$("openSpeechma").onclick=()=>window.open("https://speechma.com/voice-cloning","_blank","noopener,noreferrer");
 function wrap(ctx,text,x,y,max,line){let words=text.split(/\s+/),row="";for(let w of words){let test=row?row+" "+w:w;if(ctx.measureText(test).width>max&&row){ctx.fillText(row,x,y);row=w;y+=line}else row=test}if(row)ctx.fillText(row,x,y)}
 function palette(){let s=$("style").value;return s==="news"?["#8c202d","#fff"]:s==="education"?["#124e68","#fff"]:s==="motivation"?["#9b4d18","#fff"]:s==="story"?["#45244e","#fff"]:s==="documentary"?["#253d36","#fff"]:["#17243d","#fff"]}
 const imageCache=new Map();function getImage(scene){if(!scene.image)return Promise.resolve(null);if(imageCache.has(scene.image))return imageCache.get(scene.image);let task=new Promise(resolve=>{let im=new Image();if(!scene.localImage)im.crossOrigin="anonymous";im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=scene.image});imageCache.set(scene.image,task);return task}
