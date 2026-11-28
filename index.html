@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Creator Cloud</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f4f6fb;font-family:Arial,sans-serif}
+header{padding:24px 6%;background:#171f30;border-bottom:1px solid #303b50}
+header h1{margin:0;font-size:25px}
+header p{color:#aebbd0;margin:8px 0 0}
+main{max-width:1100px;margin:28px auto;padding:0 18px}
+.panel{background:#192235;border:1px solid #303d55;border-radius:14px;padding:20px;margin-bottom:20px}
+h2{font-size:18px;margin:0 0 15px}
+label{display:block;margin:12px 0 7px;color:#c8d2e3;font-size:14px}
+textarea,input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #43516b;background:#101827;color:white;font:inherit}
+textarea{min-height:150px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 17px;background:#6d7cff;color:white;font-weight:bold;cursor:pointer;margin:8px 7px 0 0}
+button.secondary{background:#35445e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.scene{background:#111a2a;border:1px solid #35445e;border-radius:10px;padding:14px;margin:12px 0}
+.scene h3{margin:0 0 10px;font-size:15px}
+.scene textarea{min-height:75px}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+#status{color:#aebbd0;font-size:14px;margin-top:12px}
+canvas{display:block;width:100%;max-width:720px;background:#080d16;border-radius:10px;margin:12px auto}
+video{width:100%;max-width:720px;display:block;margin:14px auto;border-radius:10px;background:#000}
+.small{color:#aebbd0;font-size:13px;line-height:1.5}
+hr{border:0;border-top:1px solid #303d55;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Video Creator Cloud</h1>
+  <p>Transforme seu roteiro em uma prévia de vídeo diretamente no navegador.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1. Seu roteiro</h2>
+    <label for="script">Cole ou escreva o texto do vídeo:</label>
+    <textarea id="script" placeholder="Cole aqui o roteiro do seu vídeo..."></textarea>
+    <div class="actions">
+      <button id="createBtn">Criar cenas automaticamente</button>
+      <button class="secondary" id="clearBtn">Limpar roteiro</button>
+    </div>
+    <p class="small">O sistema separa o roteiro em cenas para facilitar a edição.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Cenas do vídeo</h2>
+    <div id="scenes"><p class="small">Suas cenas aparecerão aqui após inserir o roteiro.</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Voz e prévia</h2>
+    <label for="voice">Idioma da voz:</label>
+    <select id="voice">
+      <option value="pt-BR">Português (Brasil)</option>
+      <option value="en-US">Inglês (Estados Unidos)</option>
+      <option value="en-GB">Inglês (Reino Unido)</option>
+      <option value="es-ES">Espanhol</option>
+      <option value="fr-FR">Francês</option>
+    </select>
+    <div class="actions">
+      <button class="secondary" id="speakBtn">▶ Ouvir narração</button>
+      <button class="secondary" id="stopSpeakBtn">Parar voz</button>
+    </div>
+    <p class="small">A voz utiliza o recurso de síntese de fala instalado no navegador. As vozes disponíveis dependem do seu computador.</p>
+    <hr>
+    <h2>4. Gerar vídeo</h2>
+    <label for="seconds">Duração de cada cena:</label>
+    <select id="seconds">
+      <option value="4">4 segundos</option>
+      <option value="5" selected>5 segundos</option>
+      <option value="6">6 segundos</option>
+      <option value="8">8 segundos</option>
+    </select>
+    <div class="actions">
+      <button id="renderBtn">Gerar prévia do vídeo</button>
+    </div>
+    <p id="status">Aguardando seu roteiro.</p>
+    <canvas id="canvas" width="1280" height="720"></canvas>
+    <video id="result" controls playsinline></video>
+    <a id="download" style="display:none;color:#aebaff" download="video-creator-cloud.webm">Baixar vídeo gerado</a>
+    <p class="small">A exportação inicial utiliza WebM. A gravação é feita no navegador e não envia o roteiro para um servidor.</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let scenes = [];
+let currentUrl = null;
+let rendering = false;
+
+function splitText(text) {
+  return text.replace(/\s+/g, " ").trim()
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean)
+    .reduce((groups, sentence) => {
+      let last = groups[groups.length - 1];
+      if (!last || (last + " " + sentence).length > 260) groups.push(sentence);
+      else groups[groups.length - 1] += " " + sentence;
+      return groups;
+    }, []);
+}
+
+function renderScenes() {
+  const container = $("scenes");
+  if (!scenes.length) {
+    container.innerHTML = '<p class="small">Nenhuma cena criada.</p>';
+    return;
+  }
+  container.innerHTML = "";
+  scenes.forEach((scene, index) => {
+    const card = document.createElement("div");
+    card.className = "scene";
+    const heading = document.createElement("h3");
+    heading.textContent = "Cena " + (index + 1);
+    const textLabel = document.createElement("label");
+    textLabel.textContent = "Texto da cena";
+    const text = document.createElement("textarea");
+    text.value = scene.text;
+    text.addEventListener("input", () => scenes[index].text = text.value);
+    const imageLabel = document.createElement("label");
+    imageLabel.textContent = "Link da imagem (opcional)";
+    const image = document.createElement("input");
+    image.type = "url";
+    image.placeholder = "https://exemplo.com/imagem.jpg";
+    image.value = scene.image;
+    image.addEventListener("input", () => scenes[index].image = image.value);
+    card.append(heading, textLabel, text, imageLabel, image);
+    container.appendChild(card);
+  });
+}
+
+$("createBtn").addEventListener("click", () => {
+  const text = $("script").value.trim();
+  if (!text) {
+    $("status").textContent = "Insira um roteiro antes de criar as cenas.";
+    return;
+  }
+  scenes = splitText(text).map(text => ({text, image:""}));
+  renderScenes();
+  $("status").textContent = scenes.length + " cena(s) criada(s).";
+});
+
+$("clearBtn").addEventListener("click", () => {
+  $("script").value = "";
+  scenes = [];
+  renderScenes();
+  $("status").textContent = "Roteiro e cenas limpos.";
+});
+
+$("speakBtn").addEventListener("click", () => {
+  if (!scenes.length) {
+    $("status").textContent = "Crie as cenas antes de ouvir a narração.";
+    return;
+  }
+  if (!("speechSynthesis" in window)) {
+    $("status").textContent = "Este navegador não oferece síntese de voz.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(scenes.map(s => s.text).join(" "));
+  utterance.lang = $("voice").value;
+  utterance.rate = 0.9;
+  speechSynthesis.speak(utterance);
+});
+
+$("stopSpeakBtn").addEventListener("click", () => speechSynthesis.cancel());
+
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(/\s+/);
+  let line = "";
+  for (const word of words) {
+    const test = line ? line + " " + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = word;
+      y += lineHeight;
+    } else line = test;
+  }
+  if (line) ctx.fillText(line, x, y);
+}
+
+function drawScene(scene, number) {
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const gradient = ctx.createLinearGradient(0, 0, w, h);
+  gradient.addColorStop(0, "#172b49");
+  gradient.addColorStop(1, "#10121e");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "rgba(0,0,0,.30)";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 27px Arial";
+  ctx.fillText("VIDEO CREATOR CLOUD", 65, 75);
+
+  ctx.fillStyle = "#dce6ff";
+  ctx.font = "bold 43px Arial";
+  drawWrappedText(ctx, scene.text, 75, 290, w - 150, 58);
+
+  ctx.fillStyle = "#aebbd0";
+  ctx.font = "22px Arial";
+  ctx.fillText("CENA " + number, 75, h - 55);
+}
+
+async function loadSceneImage(scene) {
+  if (!scene.image) return null;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = scene.image;
+  });
+}
+
+async function drawSceneWithImage(scene, number) {
+  drawScene(scene, number);
+  const img = await loadSceneImage(scene);
+  if (!img) return;
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+  const sw = img.width * scale, sh = img.height * scale;
+  ctx.globalAlpha = 0.48;
+  ctx.drawImage(img, (canvas.width - sw)/2, (canvas.height - sh)/2, sw, sh);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(0,0,0,.48)";
+  ctx.fillRect(35, 180, canvas.width - 70, 390);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 43px Arial";
+  drawWrappedText(ctx, scene.text, 75, 290, canvas.width - 150, 58);
+}
+
+$("renderBtn").addEventListener("click", async () => {
+  if (rendering) return;
+  if (!scenes.length) {
+    $("status").textContent = "Primeiro, crie as cenas do roteiro.";
+    return;
+  }
+  const canvas = $("canvas");
+  if (!canvas.captureStream || !window.MediaRecorder) {
+    $("status").textContent = "Seu navegador não oferece suporte à gravação de vídeo.";
+    return;
+  }
+  const mime = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+    .find(type => MediaRecorder.isTypeSupported(type));
+  if (!mime) {
+    $("status").textContent = "Formato de gravação não compatível neste navegador.";
+    return;
+  }
+
+  rendering = true;
+  $("renderBtn").disabled = true;
+  $("download").style.display = "none";
+  $("status").textContent = "Preparando vídeo...";
+  try {
+    const stream = canvas.captureStream(30);
+    const chunks = [];
+    const recorder = new MediaRecorder(stream, {mimeType:mime});
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(resolve => recorder.onstop = resolve);
+    recorder.start();
+
+    const seconds = Number($("seconds").value);
+    for (let i = 0; i < scenes.length; i++) {
+      await drawSceneWithImage(scenes[i], i + 1);
+      $("status").textContent = "Renderizando cena " + (i + 1) + " de " + scenes.length + "...";
+      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+    }
+
+    recorder.stop();
+    await stopped;
+    stream.getTracks().forEach(track => track.stop());
+
+    const blob = new Blob(chunks, {type:mime});
+    if (currentUrl) URL.revokeObjectURL(currentUrl);
+    currentUrl = URL.createObjectURL(blob);
+    $("result").src = currentUrl;
+    $("download").href = currentUrl;
+    $("download").style.display = "inline-block";
+    $("status").textContent = "Vídeo gerado! Você pode assistir ou baixar abaixo.";
+  } catch (error) {
+    $("status").textContent = "Não foi possível gerar o vídeo. Tente novamente ou confira os links das imagens.";
+    console.error(error);
+  } finally {
+    rendering = false;
+    $("renderBtn").disabled = false;
+  }
+});
+
+drawScene({text:"Sua prévia de vídeo aparecerá aqui.", image:""}, 1);
+</script>
+</body>
+</html>
